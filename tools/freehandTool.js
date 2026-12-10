@@ -1,4 +1,4 @@
-// Freehand brush with StreamLine-style smoothing: the pen follows the mouse
+// Freehand brush with smoothing: the pen follows the mouse
 // with a little lag, which irons out wobbles. The whole stroke is redrawn on
 // the stroke layer each time it grows, so it stays smooth and evenly opaque.
 function FreehandTool() {
@@ -11,7 +11,7 @@ function FreehandTool() {
   this.minSize = 1;
   this.maxSize = 80;
   this.opacity = 1;
-  this.streamline = 0.5; // 0 = raw mouse, 1 = very smooth
+  this.smoothing = 0.5; // 0 = raw mouse, 1 = very smooth
 
   this.points = [];
   var pen = null;
@@ -20,10 +20,10 @@ function FreehandTool() {
     var self = this;
     var panel = document.querySelector(".options");
     panel.innerHTML =
-      '<span class="opt-label">StreamLine</span>' +
-      '<input type="range" id="streamline" class="opt-range" min="0" max="90" value="' + Math.round(this.streamline * 100) + '">';
-    document.getElementById("streamline").addEventListener("input", function (e) {
-      self.streamline = e.target.value / 100;
+      '<span class="opt-label">Smoothing</span>' +
+      '<input type="range" id="smoothing" class="opt-range" min="0" max="90" value="' + Math.round(this.smoothing * 100) + '">';
+    document.getElementById("smoothing").addEventListener("input", function (e) {
+      self.smoothing = e.target.value / 100;
     });
   };
 
@@ -38,7 +38,7 @@ function FreehandTool() {
   this.onMouseDragged = function () {
     if (!pen) return;
     // move the pen part of the way towards the mouse
-    var follow = 1 - this.streamline * 0.9;
+    var follow = 1 - this.smoothing * 0.9;
     pen.x += (mouseX - pen.x) * follow;
     pen.y += (mouseY - pen.y) * follow;
     var last = this.points[this.points.length - 1];

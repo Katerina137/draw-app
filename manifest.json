@@ -1,7 +1,7 @@
 {
-  "name": "DrawApp",
-  "short_name": "DrawApp",
-  "description": "A drawing app with smooth brushes, symmetry, stamps and perspective guides.",
+  "name": "Lilac & Line",
+  "short_name": "Lilac & Line",
+  "description": "A lilac drawing app with smooth brushes, symmetry, stamps and perspective guides.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -2,7 +2,7 @@
 function ColourPalette() {
   var self = this;
 
-  // the original DrawApp palette
+  // the original palette
   this.colours = ["black", "silver", "gray", "white", "maroon", "red",
     "purple", "orange", "pink", "fuchsia", "green", "lime",
     "olive", "yellow", "navy", "blue", "teal", "aqua"];

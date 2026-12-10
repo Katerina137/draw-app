@@ -1,11 +1,11 @@
 /* ---------------------------------------------------------------------------
-   DrawApp – Procreate-inspired interface
+   Lilac & Line – drawing app interface
    Dark chrome around a white canvas, tools top right, size / opacity sliders
    floating on the left, options in a pill under the top bar.
 --------------------------------------------------------------------------- */
 
 :root {
-  /* DrawApp's original lilac + plum palette */
+  /* the original lilac + plum palette */
   --bar: #ffffff;
   --panel: #ffffff;
   --panel-2: #f3e9fb;
@@ -75,9 +75,18 @@ button {
 .wordmark {
   font-weight: 700;
   letter-spacing: -0.01em;
-  font-size: 15px;
+  font-size: 16px;
   color: var(--accent-dark);
   margin-right: 14px;
+  white-space: nowrap;
+}
+.wordmark em {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 19px;
+  color: #b27fcf;
+  padding: 0 1px;
 }
 
 .text-btn {

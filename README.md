@@ -1,4 +1,4 @@
-# DrawApp 🎨
+# Lilac & Line 🎨
 
 A browser-based drawing application built with [p5.js](https://p5js.org/), featuring a rich set of creative tools, a colour palette, undo/redo history, and image import/export — all running entirely in the browser with no backend required.
 
@@ -6,11 +6,11 @@ A browser-based drawing application built with [p5.js](https://p5js.org/), featu
 
 ## Features
 
-A Procreate-inspired interface: dark chrome around a white canvas, tools in the top right, brush size and opacity sliders floating on the left, and tool options in a pill under the top bar.
+A soft lilac-and-plum interface (with a nod to Procreate's layout): tools in the top right, brush size and opacity sliders floating on the left, and tool options in a pill under the top bar.
 
 | Tool | Shortcut | Description |
 |---|---|---|
-| ✏️ **Brush** | B | Smooth freehand strokes with adjustable StreamLine smoothing |
+| ✏️ **Brush** | B | Smooth freehand strokes with adjustable smoothing |
 | 📏 **Line** | L | Click-and-drag straight lines, hold ⇧ to snap to 15° |
 | 🔷 **Shape** | S | Rectangle, ellipse, triangle, right triangle; outline or fill; ⇧ for even sides, ⌥ to draw from the centre |
 | 🌀 **Spray can** | | Spray with adjustable density |
@@ -32,7 +32,7 @@ A Procreate-inspired interface: dark chrome around a white canvas, tools in the 
 
 ## Getting Started
 
-DrawApp runs entirely in the browser — no build step or install needed.
+Lilac & Line runs entirely in the browser — no build step or install needed.
 
 1. Clone the repository:
    ```bash
@@ -57,7 +57,7 @@ DrawApp runs entirely in the browser — no build step or install needed.
 
 ## Install as an app
 
-DrawApp is a Progressive Web App: once it's deployed, it can be installed and works offline.
+Lilac & Line is a Progressive Web App: once it's deployed, it can be installed and works offline.
 
 - **Chrome / Edge (Mac or Windows):** Actions → Install app, or the install icon in the address bar
 - **Safari (Mac):** File → Add to Dock

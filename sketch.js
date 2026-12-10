@@ -398,6 +398,6 @@ function setupInstall() {
 
   window.addEventListener('appinstalled', function () {
     btn.hidden = true;
-    showToast('DrawApp installed');
+    showToast('Lilac & Line installed');
   });
 }

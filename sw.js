@@ -1,4 +1,4 @@
-// Service worker: lets DrawApp open and work with no internet connection.
+// Service worker: lets Lilac & Line open and work with no internet connection.
 //
 // On install it saves a copy of every file the app needs. After that:
 //   - the page itself (index.html) is fetched from the network first, so you
@@ -9,30 +9,30 @@
 //
 // When you change the app, bump VERSION (and the ?v= numbers in index.html)
 // so visitors pick up the new files.
-var VERSION = 'drawapp-v5';
+var VERSION = 'lilac-and-line-v6';
 
 var APP_FILES = [
   './',
   'index.html',
   'manifest.json',
-  'style.css?v=5',
-  'sketch.js?v=5',
-  'toolbox.js?v=5',
+  'style.css?v=6',
+  'sketch.js?v=6',
+  'toolbox.js?v=6',
   'lib/p5.min.js',
-  'lib/iro.min.js?v=5',
-  'tools/icons.js?v=5',
-  'tools/helperFunctions.js?v=5',
-  'tools/colourPalette.js?v=5',
-  'tools/colorWheel.js?v=5',
-  'tools/freehandTool.js?v=5',
-  'tools/lineToTool.js?v=5',
-  'tools/shapeTool.js?v=5',
-  'tools/sprayCanTool.js?v=5',
-  'tools/mirrorDrawTool.js?v=5',
-  'tools/stampTool.js?v=5',
-  'tools/perspectiveTool.js?v=5',
-  'tools/eraserTool.js?v=5',
-  'tools/colorPickerTool.js?v=5',
+  'lib/iro.min.js?v=6',
+  'tools/icons.js?v=6',
+  'tools/helperFunctions.js?v=6',
+  'tools/colourPalette.js?v=6',
+  'tools/colorWheel.js?v=6',
+  'tools/freehandTool.js?v=6',
+  'tools/lineToTool.js?v=6',
+  'tools/shapeTool.js?v=6',
+  'tools/sprayCanTool.js?v=6',
+  'tools/mirrorDrawTool.js?v=6',
+  'tools/stampTool.js?v=6',
+  'tools/perspectiveTool.js?v=6',
+  'tools/eraserTool.js?v=6',
+  'tools/colorPickerTool.js?v=6',
   'assets/heartstamp.png',
   'assets/starstamp.png',
   'assets/butterflystamp.png',

@@ -13,7 +13,7 @@ function EraserTool() {
   this.minSize = 4;
   this.maxSize = 200;
   this.opacity = 1;
-  this.streamline = 0.3;
+  this.smoothing = 0.3;
 
   this.colour = function () { return "#ffffff"; };
   this.populateOptions = function () { };
