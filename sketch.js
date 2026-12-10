@@ -65,6 +65,7 @@ function setup() {
 
   setupChrome();
   setupKeyboard();
+  setupInstall();
 }
 
 // ---------------------------------------------------------------------------
@@ -350,4 +351,53 @@ function snapAngle(x0, y0, x1, y1) {
   var step = Math.PI / 12;
   var a = Math.round(Math.atan2(dy, dx) / step) * step;
   return { x: x0 + Math.cos(a) * len, y: y0 + Math.sin(a) * len };
+}
+
+// ---------------------------------------------------------------------------
+// Installable app
+// ---------------------------------------------------------------------------
+
+function setupInstall() {
+  // the service worker caches the app so it opens offline
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    navigator.serviceWorker.register('sw.js').catch(function (e) {
+      console.warn('Service worker not registered:', e);
+    });
+  }
+
+  var btn = document.getElementById('installButton');
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (standalone) return; // already running as an installed app
+
+  // Chrome and Edge: offer their install prompt from the Actions menu
+  var deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    btn.hidden = false;
+  });
+
+  // Safari doesn't have an install prompt, so explain how instead
+  var isSafari = /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
+  if (isSafari) btn.hidden = false;
+
+  btn.addEventListener('click', function () {
+    closePopovers();
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.finally(function () {
+        deferredPrompt = null;
+        btn.hidden = true;
+      });
+    } else if (/iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && isSafari)) {
+      showToast('Tap Share, then “Add to Home Screen”', 4000);
+    } else {
+      showToast('In Safari choose File → Add to Dock', 4000);
+    }
+  });
+
+  window.addEventListener('appinstalled', function () {
+    btn.hidden = true;
+    showToast('DrawApp installed');
+  });
 }

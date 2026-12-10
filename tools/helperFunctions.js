@@ -127,7 +127,7 @@ function HelperFunctions() {
 
 // Small message at the bottom of the screen.
 var toastTimer = null;
-function showToast(message) {
+function showToast(message, duration) {
   var el = document.getElementById('toast');
   if (!el) return;
   el.textContent = message;
@@ -137,5 +137,5 @@ function showToast(message) {
   toastTimer = setTimeout(function () {
     el.classList.remove('show');
     setTimeout(function () { el.hidden = true; }, 200);
-  }, 1800);
+  }, duration || 1800);
 }

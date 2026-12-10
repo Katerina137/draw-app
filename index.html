@@ -5,30 +5,40 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>DrawApp</title>
-  <link rel="stylesheet" type="text/css" href="style.css?v=4">
+
+  <!-- Installable app (PWA) -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="DrawApp">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="stylesheet" type="text/css" href="style.css?v=5">
 
   <!-- Libraries (p5.js 1.x already includes the DOM functions, so p5.dom.js is no longer loaded) -->
   <script src="lib/p5.min.js"></script>
-  <script src="lib/iro.min.js?v=4"></script>
+  <script src="lib/iro.min.js?v=5"></script>
 
   <!-- App core -->
-  <script src="tools/icons.js?v=4"></script>
-  <script src="tools/helperFunctions.js?v=4"></script>
-  <script src="toolbox.js?v=4"></script>
-  <script src="sketch.js?v=4"></script>
+  <script src="tools/icons.js?v=5"></script>
+  <script src="tools/helperFunctions.js?v=5"></script>
+  <script src="toolbox.js?v=5"></script>
+  <script src="sketch.js?v=5"></script>
 
   <!-- Tools -->
-  <script src="tools/colourPalette.js?v=4"></script>
-  <script src="tools/colorWheel.js?v=4"></script>
-  <script src="tools/freehandTool.js?v=4"></script>
-  <script src="tools/lineToTool.js?v=4"></script>
-  <script src="tools/shapeTool.js?v=4"></script>
-  <script src="tools/sprayCanTool.js?v=4"></script>
-  <script src="tools/mirrorDrawTool.js?v=4"></script>
-  <script src="tools/stampTool.js?v=4"></script>
-  <script src="tools/perspectiveTool.js?v=4"></script>
-  <script src="tools/eraserTool.js?v=4"></script>
-  <script src="tools/colorPickerTool.js?v=4"></script>
+  <script src="tools/colourPalette.js?v=5"></script>
+  <script src="tools/colorWheel.js?v=5"></script>
+  <script src="tools/freehandTool.js?v=5"></script>
+  <script src="tools/lineToTool.js?v=5"></script>
+  <script src="tools/shapeTool.js?v=5"></script>
+  <script src="tools/sprayCanTool.js?v=5"></script>
+  <script src="tools/mirrorDrawTool.js?v=5"></script>
+  <script src="tools/stampTool.js?v=5"></script>
+  <script src="tools/perspectiveTool.js?v=5"></script>
+  <script src="tools/eraserTool.js?v=5"></script>
+  <script src="tools/colorPickerTool.js?v=5"></script>
 </head>
 
 <body>
@@ -52,6 +62,7 @@
                 <option value="jpeg">JPEG</option>
               </select>
             </div>
+            <button class="menu-item" id="installButton" hidden><span>Install app</span></button>
             <button class="menu-item danger" id="clearButton"><span>Clear canvas</span></button>
             <div class="menu-hint">
               <b>Shortcuts</b><br>

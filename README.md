@@ -55,6 +55,18 @@ DrawApp runs entirely in the browser — no build step or install needed.
 
 ---
 
+## Install as an app
+
+DrawApp is a Progressive Web App: once it's deployed, it can be installed and works offline.
+
+- **Chrome / Edge (Mac or Windows):** Actions → Install app, or the install icon in the address bar
+- **Safari (Mac):** File → Add to Dock
+- **iPad / iPhone:** Share → Add to Home Screen
+
+When you change the code, bump `VERSION` in `sw.js` and the `?v=` numbers in `index.html` so installed copies update.
+
+---
+
 ## Project Structure
 
 ```
@@ -63,6 +75,9 @@ DrawApp/
 ├── sketch.js               # p5.js setup, layers, event routing, shortcuts
 ├── toolbox.js              # Tool registry, toolbar, size/opacity sliders
 ├── style.css               # All styling
+├── manifest.json           # App name, colours and icons for installing
+├── sw.js                   # Service worker: offline support
+├── icons/                  # App icons
 ├── tools/
 │   ├── helperFunctions.js  # Undo/redo history, clear, insert photo, export
 │   ├── icons.js            # SVG toolbar icons
