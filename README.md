@@ -70,7 +70,7 @@ When you change the code, bump `VERSION` in `sw.js` and the `?v=` numbers in `in
 ## Project Structure
 
 ```
-DrawApp/
+draw-app/
 ├── index.html              # App entry point and layout
 ├── sketch.js               # p5.js setup, layers, event routing, shortcuts
 ├── toolbox.js              # Tool registry, toolbar, size/opacity sliders
