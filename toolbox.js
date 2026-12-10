@@ -1,117 +1,161 @@
-// container object for storing the tools.
+// Container for the tools: renders their buttons in the top bar, keeps track of
+// the selected tool and keeps the size / opacity sliders in sync with it.
+//
+// A tool is a constructor that sets at least `name` and `icon`. Optional:
+//   label                 tooltip text
+//   shortcut              single key that selects the tool
+//   size, minSize, maxSize   brush size (enables the size slider)
+//   opacity               0–1 (enables the opacity slider)
+//   onSelect / onDeselect / populateOptions
+//   onMousePressed / onMouseDragged / onMouseReleased / onCancel
+//   draw()                called every frame
+//   drawGuides(g)         draw helpers (axis lines, previews) on the guide layer
 function Toolbox() {
   var self = this;
 
   this.tools = [];
   this.selectedTool = null;
+  this.previousTool = null;
 
-  // helper: clear toolbar highlights
-  function clearHighlights() {
-    var items = selectAll(".sideBarItem");
-    for (var i = 0; i < items.length; i++) {
-      items[i].style('border', '0');
-    }
+  var sizeSlider = document.getElementById('sizeSlider');
+  var opacitySlider = document.getElementById('opacitySlider');
+  var bubble = document.getElementById('sliderBubble');
+  var bubbleTimer = null;
+
+  // ---- size slider uses a curve so small sizes get more of the slider ----
+  function sizeFromSlider(tool, v) {
+    var t = Math.pow(v / 100, 2);
+    return Math.round(tool.minSize + (tool.maxSize - tool.minSize) * t);
+  }
+  function sliderFromSize(tool) {
+    var t = (tool.size - tool.minSize) / (tool.maxSize - tool.minSize);
+    return Math.round(Math.sqrt(Math.max(0, Math.min(1, t))) * 100);
   }
 
-  // helper: set highlight on the active tool icon
-  function highlight(name) {
-    var el = select("#" + name + "sideBarItem");
-    if (el) el.style("border", "2px solid blue");
+  function showBubble(text, slider) {
+    var r = slider.parentElement.getBoundingClientRect();
+    bubble.textContent = text;
+    bubble.style.top = (r.top + r.height / 2 - 16) + 'px';
+    bubble.hidden = false;
+    clearTimeout(bubbleTimer);
+    bubbleTimer = setTimeout(function () { bubble.hidden = true; }, 900);
   }
 
-  // click handler for sidebar items
-  var toolbarItemClick = function () {
-    clearHighlights();
-    var toolName = this.id().split("sideBarItem")[0];
-    self.selectTool(toolName);
+  sizeSlider.addEventListener('input', function () {
+    var t = self.selectedTool;
+    if (!t || t.size === undefined) return;
+    t.size = sizeFromSlider(t, sizeSlider.value);
+    showBubble(t.size + ' px', sizeSlider);
+  });
 
-    // ensure pixel array is up to date after switching tools
-    loadPixels();
+  opacitySlider.addEventListener('input', function () {
+    var t = self.selectedTool;
+    if (!t || t.opacity === undefined) return;
+    t.opacity = opacitySlider.value / 100;
+    showBubble(opacitySlider.value + '%', opacitySlider);
+  });
+
+  // Called by the [ and ] keys.
+  this.nudgeSize = function (direction) {
+    var t = this.selectedTool;
+    if (!t || t.size === undefined) return;
+    var v = Math.max(0, Math.min(100, Number(sizeSlider.value) + direction * 5));
+    sizeSlider.value = v;
+    updateRangeFill(sizeSlider);
+    t.size = sizeFromSlider(t, v);
+    showBubble(t.size + ' px', sizeSlider);
   };
 
-  // add a new tool icon to the html page
-  var addToolIcon = function (icon, name) {
-    var sideBarItem = createDiv("<img src='" + icon + "'>");
-    sideBarItem.class('sideBarItem');
-    sideBarItem.id(name + "sideBarItem");
-    sideBarItem.parent('sidebar');
-    sideBarItem.mouseClicked(toolbarItemClick);
+  this.syncSliders = function () {
+    var t = this.selectedTool;
+    var hasSize = t && t.size !== undefined;
+    var hasOpacity = t && t.opacity !== undefined;
+    sizeSlider.disabled = !hasSize;
+    opacitySlider.disabled = !hasOpacity;
+    if (hasSize) sizeSlider.value = sliderFromSize(t);
+    if (hasOpacity) opacitySlider.value = Math.round(t.opacity * 100);
+    if (typeof refreshRangeFills === 'function') refreshRangeFills();
   };
 
-  // add a tool to the tools array and render its icon
+  // ---- toolbar buttons ----
+  var addToolButton = function (tool) {
+    var btn = document.createElement('button');
+    btn.className = 'sideBarItem';
+    btn.id = tool.name + 'sideBarItem';
+    btn.title = (tool.label || tool.name) + (tool.shortcut ? '  (' + tool.shortcut.toUpperCase() + ')' : '');
+    btn.setAttribute('aria-label', tool.label || tool.name);
+    // prefer the line icon; fall back to the tool's PNG
+    btn.innerHTML = ICONS[tool.name] || "<img src='" + tool.icon + "' alt=''>";
+    btn.addEventListener('click', function () {
+      closePopovers();
+      self.selectTool(tool.name);
+    });
+    document.getElementById('sidebar').appendChild(btn);
+  };
+
   this.addTool = function (tool) {
-    if (!tool.hasOwnProperty("icon") || !tool.hasOwnProperty("name")) {
-      alert("make sure your tool has both a name and an icon");
+    if (!tool.hasOwnProperty('icon') || !tool.hasOwnProperty('name')) {
+      alert('make sure your tool has both a name and an icon');
       return;
     }
     this.tools.push(tool);
-    addToolIcon(tool.icon, tool.name);
-
-    // if no tool is selected yet, select the first one
-    if (this.selectedTool == null) {
-      this.selectTool(tool.name);
-    }
+    if (!tool.hidden) addToolButton(tool);
+    if (this.selectedTool == null) this.selectTool(tool.name);
   };
 
-  // select a tool by its name
-  this.selectTool = function (toolName) {
+  this.getTool = function (name) {
     for (var i = 0; i < this.tools.length; i++) {
-      if (this.tools[i].name === toolName) {
-        // 1) Deselect previous tool (new callback + legacy support)
-        if (this.selectedTool) {
-          try {
-            if (typeof this.selectedTool.onDeselect === "function") {
-              this.selectedTool.onDeselect();
-            } else if (typeof this.selectedTool.unselectTool === "function") {
-              // legacy name you used before
-              this.selectedTool.unselectTool();
-            }
-          } catch (e) {
-            console.error("onDeselect/unselectTool error:", e);
-          }
-        }
-
-        // 2) Switch selected tool and highlight it in the toolbar
-        this.selectedTool = this.tools[i];
-        clearHighlights();
-        highlight(toolName);
-
-        // 3) Notify the new tool it was selected (new callback)
-        try {
-          if (typeof this.selectedTool.onSelect === "function") {
-            this.selectedTool.onSelect();
-          }
-        } catch (e) {
-          console.error("onSelect error:", e);
-        }
-
-        // 4) Populate options panel if the tool provides it (existing API)
-        try {
-          if (typeof this.selectedTool.populateOptions === "function") {
-            this.selectedTool.populateOptions();
-          }
-        } catch (e) {
-          console.error("populateOptions error:", e);
-        }
-
-        return; // done
-      }
+      if (this.tools[i].name === name) return this.tools[i];
     }
-    // If we reach here, tool name wasn't found
-    console.warn("Tool not found:", toolName);
+    return null;
   };
 
-  // optional convenience: select by index
-  this.selectToolByIndex = function (index) {
-    if (index >= 0 && index < this.tools.length) {
-      this.selectTool(this.tools[index].name);
+  this.selectTool = function (toolName) {
+    var tool = this.getTool(toolName);
+    if (!tool) { console.warn('Tool not found:', toolName); return; }
+    if (tool === this.selectedTool) return;
+
+    cancelActiveStroke();
+
+    // 1) let the old tool clean up
+    var old = this.selectedTool;
+    if (old) {
+      try {
+        if (typeof old.onDeselect === 'function') old.onDeselect();
+        else if (typeof old.unselectTool === 'function') old.unselectTool();
+      } catch (e) { console.error('onDeselect error:', e); }
     }
+    this.previousTool = old;
+    this.selectedTool = tool;
+
+    // 2) highlight the active button
+    var items = document.querySelectorAll('.sideBarItem');
+    for (var i = 0; i < items.length; i++) items[i].classList.remove('active');
+    var btn = document.getElementById(tool.name + 'sideBarItem');
+    if (btn) btn.classList.add('active');
+    document.getElementById('eyedropperButton').classList.toggle('active', tool.name === 'colorPicker');
+
+    // 3) empty the options bar, then let the new tool fill it
+    var panel = document.querySelector('.options');
+    panel.innerHTML = '';
+    try {
+      if (typeof tool.onSelect === 'function') tool.onSelect();
+      if (typeof tool.populateOptions === 'function') tool.populateOptions();
+    } catch (e) { console.error('onSelect/populateOptions error:', e); }
+    panel.classList.toggle('empty', panel.innerHTML.trim() === '');
+
+    this.syncSliders();
   };
 
-  // draw proxy (unchanged)
-  this.draw = function () {
-    if (this.selectedTool && typeof this.selectedTool.draw === "function") {
-      this.selectedTool.draw();
+  this.selectByShortcut = function (key) {
+    for (var i = 0; i < this.tools.length; i++) {
+      if (this.tools[i].shortcut === key) { this.selectTool(this.tools[i].name); return true; }
     }
+    return false;
+  };
+
+  // go back to whatever was selected before (used by the eyedropper)
+  this.selectPrevious = function () {
+    if (this.previousTool) this.selectTool(this.previousTool.name);
   };
 }

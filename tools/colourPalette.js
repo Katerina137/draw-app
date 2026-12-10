@@ -1,59 +1,32 @@
-//Displays and handles the colour palette.
+// Palette swatches inside the colour popover.
 function ColourPalette() {
-	//a list of web colour strings
-	this.colours = ["black", "silver", "gray", "white", "maroon", "red", "purple",
-		"orange", "pink", "fuchsia", "green", "lime", "olive", "yellow", "navy",
-		"blue", "teal", "aqua"
-	];
-	//make the start colour be black
-	this.selectedColour = "black";
+  var self = this;
 
-	var self = this;
+  // the original DrawApp palette
+  this.colours = ["black", "silver", "gray", "white", "maroon", "red",
+    "purple", "orange", "pink", "fuchsia", "green", "lime",
+    "olive", "yellow", "navy", "blue", "teal", "aqua"];
 
-	selectedColour = self.selectedColour;
+  var container = document.querySelector(".colourPalette");
 
-	var colourClick = function () {
-		//remove the old border
-		var current = select("#" + self.selectedColour + "Swatch");
-		current.style("border", "0");
+  this.colours.forEach(function (c) {
+    var swatch = document.createElement("button");
+    swatch.className = "colourSwatches";
+    swatch.style.background = c;
+    swatch.dataset.colour = c;
+    swatch.title = c;
+    swatch.addEventListener("click", function () {
+      setSelectedColour(c, 'palette');
+      self.highlight(c);
+    });
+    container.appendChild(swatch);
+  });
 
-		//get the new colour from the id of the clicked element
-		var c = this.id().split("Swatch")[0];
-
-		//set the selected colour and fill and stroke
-		self.selectedColour = c;
-		selectedColour = c;
-		fill(c);
-		stroke(c);
-
-		//add a new border to the selected colour
-		this.style("border", "2px solid blue");
-	}
-
-	//load in the colours
-	this.loadColours = function () {
-		//set the fill and stroke properties to be black at the start of the programme
-		//running
-		fill(this.colours[0]);
-		stroke(this.colours[0]);
-
-		//for each colour create a new div in the html for the colourSwatches
-		for (var i = 0; i < this.colours.length; i++) {
-			var colourID = this.colours[i] + "Swatch";
-
-			//using p5.dom add the swatch to the palette and set its background colour
-			//to be the colour value.
-			var colourSwatch = createDiv()
-			colourSwatch.class('colourSwatches');
-			colourSwatch.id(colourID);
-
-			select(".colourPalette").child(colourSwatch);
-			select("#" + colourID).style("background-color", this.colours[i]);
-			colourSwatch.mouseClicked(colourClick)
-		}
-
-		select(".colourSwatches").style("border", "2px solid blue");
-	};
-	//call the loadColours function now it is declared
-	this.loadColours();
+  // outline the swatch that matches the current colour (if any)
+  this.highlight = function (c) {
+    var swatches = container.querySelectorAll(".colourSwatches");
+    for (var i = 0; i < swatches.length; i++) {
+      swatches[i].classList.toggle("selected", toHex(swatches[i].dataset.colour) === toHex(c));
+    }
+  };
 }

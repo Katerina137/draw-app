@@ -1,55 +1,70 @@
+// Freehand brush with StreamLine-style smoothing: the pen follows the mouse
+// with a little lag, which irons out wobbles. The whole stroke is redrawn on
+// the stroke layer each time it grows, so it stays smooth and evenly opaque.
 function FreehandTool() {
-  this.icon = "assets/freehand.png";
   this.name = "freehand";
+  this.label = "Brush";
+  this.icon = "assets/freehand.png";
+  this.shortcut = "b";
 
-  // internal state
-  this.prev = null;        // {x, y} while dragging
-  this.size = 2;           // optional: stroke weight
-  this.showCursor = true;  // toggle if you use a custom cursor
+  this.size = 6;
+  this.minSize = 1;
+  this.maxSize = 80;
+  this.opacity = 1;
+  this.streamline = 0.5; // 0 = raw mouse, 1 = very smooth
 
-  // Mount any UI when the tool is selected
-  this.onSelect = function () {
-    const panel = document.querySelector(".options");
-    if (!panel) return;
-    panel.innerHTML = `
-      <label for="freehandSize">Brush Size:</label>
-      <input type="range" id="freehandSize" min="1" max="50" value="${this.size}">
-    `;
-    const slider = document.getElementById("freehandSize");
-    slider?.addEventListener("input", (e) => {
-      this.size = parseInt(e.target.value);
+  this.points = [];
+  var pen = null;
+
+  this.populateOptions = function () {
+    var self = this;
+    var panel = document.querySelector(".options");
+    panel.innerHTML =
+      '<span class="opt-label">StreamLine</span>' +
+      '<input type="range" id="streamline" class="opt-range" min="0" max="90" value="' + Math.round(this.streamline * 100) + '">';
+    document.getElementById("streamline").addEventListener("input", function (e) {
+      self.streamline = e.target.value / 100;
     });
-
-    if (this.showCursor) cursor('crosshair');
   };
 
-  // Clean up when switching away
-  this.onDeselect = function () {
-    const panel = document.querySelector(".options");
-    if (panel) panel.innerHTML = "";
-    this.prev = null;
-    cursor('default');
-  };
+  this.colour = function () { return selectedColour; };
 
-  // Start stroke
   this.onMousePressed = function () {
-    this.prev = { x: mouseX, y: mouseY };
+    pen = { x: mouseX, y: mouseY };
+    this.points = [{ x: mouseX, y: mouseY }];
+    this.render();
   };
 
-  // Continue stroke
   this.onMouseDragged = function () {
-    if (!this.prev) return;
-    stroke(selectedColour);
-    strokeWeight(this.size);
-    line(this.prev.x, this.prev.y, mouseX, mouseY);
-    this.prev = { x: mouseX, y: mouseY };
+    if (!pen) return;
+    // move the pen part of the way towards the mouse
+    var follow = 1 - this.streamline * 0.9;
+    pen.x += (mouseX - pen.x) * follow;
+    pen.y += (mouseY - pen.y) * follow;
+    var last = this.points[this.points.length - 1];
+    if (Math.hypot(pen.x - last.x, pen.y - last.y) > 0.75) {
+      this.points.push({ x: pen.x, y: pen.y });
+      this.render();
+    }
   };
 
-  // End stroke (global mouseReleased in sketch.js will push undo)
   this.onMouseReleased = function () {
-    this.prev = null;
+    if (!pen) return;
+    // finish the stroke where the mouse actually is
+    if (this.points.length > 1) this.points.push({ x: mouseX, y: mouseY });
+    this.render();
+    pen = null;
+    this.points = [];
   };
 
-  // No continuous drawing needed; keep empty
-  this.draw = function () { };
+  this.onCancel = function () {
+    pen = null;
+    this.points = [];
+  };
+
+  this.render = function () {
+    strokeLayer.clear();
+    drawSmoothPath(strokeLayer, this.points, this.size, this.colour());
+    strokeDirty = true;
+  };
 }

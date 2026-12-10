@@ -1,59 +1,107 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DrawApp</title>
+  <link rel="stylesheet" type="text/css" href="style.css?v=4">
 
-  <link rel="stylesheet" type="text/css" href="style.css">
-
-  <!-- Where scripts and metadata go  -->
+  <!-- Libraries (p5.js 1.x already includes the DOM functions, so p5.dom.js is no longer loaded) -->
   <script src="lib/p5.min.js"></script>
-  <script src="lib/p5.dom.js"></script>
+  <script src="lib/iro.min.js?v=4"></script>
 
-  <!--App Core-->
-  <script src="sketch.js"></script>
-  <script src="toolbox.js"></script>
+  <!-- App core -->
+  <script src="tools/icons.js?v=4"></script>
+  <script src="tools/helperFunctions.js?v=4"></script>
+  <script src="toolbox.js?v=4"></script>
+  <script src="sketch.js?v=4"></script>
 
-  <!--Tools-->
-  <script src="tools/colourPalette.js"></script>
-  <script src="tools/freehandTool.js"></script>
-  <script src="tools/lineToTool.js"></script>
-  <script src="tools/mirrorDrawTool.js"></script>
-  <script src="tools/sprayCanTool.js"></script>
-  <script src="tools/eraserTool.js"></script>
-  <script src="tools/stampTool.js"></script>
-  <script src="tools/colorPickerTool.js"></script>
-  <script src="tools/shapeTool.js"></script>
-  <script src="tools/perspectiveTool.js"></script>
-  <script src="tools/helperFunctions.js"></script>
-
-  <!--Color Wheel-->
-  <script src="https://cdn.jsdelivr.net/npm/@jaames/iro@5"></script>
-  <script src="tools/colorWheel.js"></script>
+  <!-- Tools -->
+  <script src="tools/colourPalette.js?v=4"></script>
+  <script src="tools/colorWheel.js?v=4"></script>
+  <script src="tools/freehandTool.js?v=4"></script>
+  <script src="tools/lineToTool.js?v=4"></script>
+  <script src="tools/shapeTool.js?v=4"></script>
+  <script src="tools/sprayCanTool.js?v=4"></script>
+  <script src="tools/mirrorDrawTool.js?v=4"></script>
+  <script src="tools/stampTool.js?v=4"></script>
+  <script src="tools/perspectiveTool.js?v=4"></script>
+  <script src="tools/eraserTool.js?v=4"></script>
+  <script src="tools/colorPickerTool.js?v=4"></script>
 </head>
 
 <body>
-  <div class="wrapper">
+  <div class="app">
 
-    <div class="box header"> Drawing App
-      <button id="clearButton">Clear</button>
-      <button id="saveImageButton">Save Image</button>
-      <select id="exportFormat" style="margin-left:8px;">
-        <option value="png">PNG</option>
-        <option value="jpeg">JPEG</option>
-      </select>
-      <button id="undoButton">Undo</button>
-      <button id="redoButton">Redo</button>
-      <input type="file" id="importImageInput" accept="image/*" style="margin-left:8px;">
-    </div>
+    <!-- Top bar: actions on the left, tools and colour on the right (Procreate layout) -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="wordmark">DrawApp</span>
+        <div class="menu-wrap">
+          <button class="text-btn" id="actionsButton" aria-haspopup="true">Actions</button>
+          <div class="popover" id="actionsMenu" hidden>
+            <label class="menu-item" for="importImageInput">
+              <span>Insert a photo</span><kbd>⌘I</kbd>
+            </label>
+            <input type="file" id="importImageInput" accept="image/*" hidden>
+            <div class="menu-row">
+              <button class="menu-item" id="saveImageButton"><span>Export</span><kbd>⌘S</kbd></button>
+              <select id="exportFormat" aria-label="Export format">
+                <option value="png">PNG</option>
+                <option value="jpeg">JPEG</option>
+              </select>
+            </div>
+            <button class="menu-item danger" id="clearButton"><span>Clear canvas</span></button>
+            <div class="menu-hint">
+              <b>Shortcuts</b><br>
+              ⌘Z undo · ⇧⌘Z redo · [ ] size<br>
+              B brush · E eraser · L line · S shape<br>
+              I eyedropper · Space perspective grid<br>
+              Hold ⇧ to snap lines and shapes
+            </div>
+          </div>
+        </div>
+      </div>
 
-    <div class="box" id="sidebar"></div>
-    <div id="content"></div>
-    <div class="box options"></div>
-    <div class="box colourPalette"></div>
-    <div id="colorWheelPanel">
-      <div id="colorWheelHeader">🎨 Color Picker <span id="closeColorWheel">✖</span></div>
-      <div id="colorWheelContainer"></div>
-    </div>
+      <div class="topbar-right">
+        <nav id="sidebar" class="tool-row" aria-label="Tools"></nav>
+        <div class="menu-wrap">
+          <button id="colourButton" class="colour-button" aria-label="Colour" aria-haspopup="true"></button>
+          <div class="popover colour-popover" id="colourPanel" hidden>
+            <div class="popover-title">Colour <span id="colourHex"></span></div>
+            <div id="colorWheelContainer"></div>
+            <div class="popover-subtitle">Palette</div>
+            <div class="colourPalette"></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Tool options float under the top bar -->
+    <div class="options" aria-live="polite"></div>
+
+    <!-- Procreate-style side bar: size, eyedropper, opacity, undo / redo -->
+    <aside class="sidebar-sliders">
+      <div class="vslider" title="Brush size  ( [ and ] )">
+        <input type="range" id="sizeSlider" min="0" max="100" value="20" aria-label="Brush size">
+      </div>
+      <button class="square-btn" id="eyedropperButton" title="Eyedropper (I)"></button>
+      <div class="vslider" title="Opacity">
+        <input type="range" id="opacitySlider" min="0" max="100" value="100" aria-label="Opacity">
+      </div>
+      <button class="round-btn" id="undoButton" title="Undo (⌘Z)"></button>
+      <button class="round-btn" id="redoButton" title="Redo (⇧⌘Z)"></button>
+    </aside>
+
+    <!-- Size / opacity readout that appears while dragging a slider -->
+    <div class="bubble" id="sliderBubble" hidden></div>
+
+    <main id="content">
+      <div id="stage"></div>
+    </main>
+
+    <div class="toast" id="toast" hidden></div>
   </div>
 </body>
 

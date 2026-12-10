@@ -1,85 +1,120 @@
+// Shapes: rectangle, ellipse, triangle, right triangle. Drag to size the shape.
+// Hold Shift for a perfect square / circle / equal-sided triangle, hold Alt to
+// draw from the centre. Shapes can be filled or outlined.
 function ShapeTool() {
   this.name = "shapeTool";
+  this.label = "Shape";
   this.icon = "assets/shapetool.png";
+  this.shortcut = "s";
 
+  this.size = 4;          // outline thickness
+  this.minSize = 1;
+  this.maxSize = 40;
+  this.opacity = 1;
   this.shapeType = "rectangle";
-  let startX = -1, startY = -1;
-  let drawing = false;
+  this.filled = false;
 
-  this.onSelect = function () {
-    const panel = document.querySelector(".options");
-    if (!panel) return;
+  var start = null;
 
-    panel.innerHTML = `
-      <label for="shapeType">Shape:</label>
-      <select id="shapeType">
-        <option value="rectangle">rectangle</option>
-        <option value="ellipse">ellipse</option>
-        <option value="triangle">triangle</option>
-        <option value="right triangle">right triangle</option>
-      </select>
-    `;
-    const dd = document.getElementById("shapeType");
-    dd.value = this.shapeType;
-    dd.addEventListener("change", () => { this.shapeType = dd.value; });
+  this.populateOptions = function () {
+    var self = this;
+    var panel = document.querySelector(".options");
+    var shapes = [
+      ["rectangle", '<rect x="4" y="6" width="16" height="12" rx="1"/>'],
+      ["ellipse", '<ellipse cx="12" cy="12" rx="8" ry="6"/>'],
+      ["triangle", '<path d="M12 5l8 14H4z"/>'],
+      ["right triangle", '<path d="M5 5v14h14z"/>']
+    ];
+    var html = '<div class="segmented" role="group" aria-label="Shape">';
+    shapes.forEach(function (s) {
+      html += '<button class="seg' + (s[0] === self.shapeType ? ' on' : '') + '" data-shape="' + s[0] + '" title="' + s[0] + '">' +
+        '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">' + s[1] + '</svg></button>';
+    });
+    html += '</div><div class="segmented" role="group" aria-label="Style">' +
+      '<button class="seg' + (!this.filled ? ' on' : '') + '" data-fill="0">Outline</button>' +
+      '<button class="seg' + (this.filled ? ' on' : '') + '" data-fill="1">Fill</button></div>' +
+      '<span class="opt-hint">⇧ even sides · ⌥ from centre</span>';
+    panel.innerHTML = html;
+
+    panel.querySelectorAll('[data-shape]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        self.shapeType = b.dataset.shape;
+        self.populateOptions();
+      });
+    });
+    panel.querySelectorAll('[data-fill]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        self.filled = b.dataset.fill === '1';
+        self.populateOptions();
+      });
+    });
   };
 
-  this.onDeselect = function () {
-    const panel = document.querySelector(".options");
-    if (panel) panel.innerHTML = "";
-  };
+  // When filled, the outline size doesn't matter, so hide the brush outline.
+  this.outlineSize = function () { return this.filled ? 0 : this.size; };
 
   this.onMousePressed = function () {
-    startX = mouseX; startY = mouseY;
-    drawing = true;
-    loadPixels(); // save canvas for live preview
+    start = { x: mouseX, y: mouseY };
   };
 
   this.onMouseDragged = function () {
-    if (!drawing) return;
-    updatePixels();                // restore canvas
-    stroke(selectedColour);
-    fill(selectedColour);          // change to noFill() if you prefer outlines
-    this.drawShape(startX, startY, mouseX, mouseY);
+    if (start) this.render();
   };
 
   this.onMouseReleased = function () {
-    if (!drawing) return;
-    drawing = false;
-
-    updatePixels();                // restore last committed state
-    stroke(selectedColour);
-    fill(selectedColour);
-    this.drawShape(startX, startY, mouseX, mouseY);
-
-    // reset
-    startX = startY = -1;
-    // (undo snapshot is taken by your global mouseReleased())
+    if (start && (Math.abs(mouseX - start.x) > 2 || Math.abs(mouseY - start.y) > 2)) this.render();
+    start = null;
   };
 
-  // No continuous work needed here
-  this.draw = function () {};
+  this.onCancel = function () { start = null; };
 
+  // Work out the shape's bounding box from the drag, applying Shift / Alt.
+  this.bounds = function () {
+    var dx = mouseX - start.x;
+    var dy = mouseY - start.y;
+    if (keyIsDown(SHIFT)) {
+      var m = Math.max(Math.abs(dx), Math.abs(dy));
+      dx = (dx < 0 ? -1 : 1) * m;
+      dy = (dy < 0 ? -1 : 1) * m;
+      if (this.shapeType === "triangle") dy = (dy < 0 ? -1 : 1) * m * Math.sqrt(3) / 2;
+    }
+    if (keyIsDown(ALT)) {
+      return { x0: start.x - dx, y0: start.y - dy, x1: start.x + dx, y1: start.y + dy };
+    }
+    return { x0: start.x, y0: start.y, x1: start.x + dx, y1: start.y + dy };
+  };
 
-  this.drawShape = function (x0, y0, x1, y1) {
+  this.render = function () {
+    var b = this.bounds();
+    var g = strokeLayer;
+    g.clear();
+    g.push();
+    if (this.filled) {
+      g.noStroke();
+      g.fill(selectedColour);
+    } else {
+      g.noFill();
+      g.stroke(selectedColour);
+      g.strokeWeight(this.size);
+      g.strokeJoin(ROUND);
+    }
+    this.drawShape(g, b.x0, b.y0, b.x1, b.y1);
+    g.pop();
+    strokeDirty = true;
+  };
+
+  this.drawShape = function (g, x0, y0, x1, y1) {
     if (this.shapeType === "rectangle") {
-      // Use corners for simpler dragging (works for any direction)
-      push();
-      rectMode(CORNERS);
-      rect(x0, y0, x1, y1);
-      pop();
+      g.rectMode(CORNERS);
+      g.rect(x0, y0, x1, y1);
     } else if (this.shapeType === "ellipse") {
-      const cx = (x0 + x1) / 2;
-      const cy = (y0 + y1) / 2;
-      const w = Math.abs(x1 - x0);
-      const h = Math.abs(y1 - y0);
-      ellipse(cx, cy, w, h);
+      g.ellipseMode(CORNERS);
+      g.ellipse(x0, y0, x1, y1);
     } else if (this.shapeType === "triangle") {
-      // isosceles: base from (x0,y0) to (x1,y0), apex at midpoint x, y1
-      triangle(x0, y0, x1, y0, (x0 + x1) / 2, y1);
+      // point at the top of the drag box, flat base at the bottom
+      g.triangle((x0 + x1) / 2, y0, x1, y1, x0, y1);
     } else if (this.shapeType === "right triangle") {
-      // right angle at (x0, y1)
-      triangle(x0, y0, x0, y1, x1, y1);
+      g.triangle(x0, y0, x0, y1, x1, y1);
     }
   };
 }

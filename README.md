@@ -6,24 +6,27 @@ A browser-based drawing application built with [p5.js](https://p5js.org/), featu
 
 ## Features
 
-| Tool | Description |
-|---|---|
-| ✏️ **Freehand** | Draw freely with your mouse |
-| 📏 **Line** | Click-and-drag straight lines |
-| 🌀 **Spray Can** | Soft spray effect with adjustable spread |
-| 🪞 **Mirror Draw** | Symmetrical drawing across a central axis |
-| 🧹 **Eraser** | Remove parts of your drawing |
-| 🖼️ **Stamp** | Place decorative stamps on the canvas |
-| 🎨 **Colour Picker** | Sample any colour from the canvas |
-| 🔷 **Shape** | Draw geometric shapes |
-| 📐 **Perspective** | Draw with perspective guidelines |
+A Procreate-inspired interface: dark chrome around a white canvas, tools in the top right, brush size and opacity sliders floating on the left, and tool options in a pill under the top bar.
+
+| Tool | Shortcut | Description |
+|---|---|---|
+| ✏️ **Brush** | B | Smooth freehand strokes with adjustable StreamLine smoothing |
+| 📏 **Line** | L | Click-and-drag straight lines, hold ⇧ to snap to 15° |
+| 🔷 **Shape** | S | Rectangle, ellipse, triangle, right triangle; outline or fill; ⇧ for even sides, ⌥ to draw from the centre |
+| 🌀 **Spray can** | | Spray with adjustable density |
+| 🪞 **Symmetry** | M | Vertical, horizontal or quadrant mirror drawing (X switches) |
+| 🖼️ **Stamp** | | Click to stamp, drag for a trail, with a live preview |
+| 📐 **Perspective** | P | One- or two-point perspective grid with draggable vanishing points; lines snap to the guides |
+| 🧹 **Eraser** | E | Continuous, smooth eraser |
+| 💧 **Eyedropper** | I | Pick a colour from the canvas, then return to the previous tool |
 
 **Plus:**
-- 🎨 Colour palette with preset swatches + interactive colour wheel
-- ↩️ Undo / ↪️ Redo (full history)
-- 💾 Export as PNG or JPEG
-- 📂 Import an image onto the canvas
-- Brush size slider per tool
+- Every tool remembers its own size and opacity. Strokes are drawn on a separate layer and merged when you let go, so semi-transparent strokes stay even.
+- Colour wheel and palette in the colour circle (top right)
+- Undo / redo (30 steps): ⌘Z / ⇧⌘Z
+- Insert a photo (⌘I, drag and drop, or paste), scaled to fit without stretching
+- Export as PNG or JPEG (⌘S)
+- `[` and `]` change the brush size, Space toggles the perspective grid, Esc cancels a stroke
 
 ---
 
@@ -56,25 +59,26 @@ DrawApp runs entirely in the browser — no build step or install needed.
 
 ```
 DrawApp/
-├── index.html              # App entry point
-├── sketch.js               # p5.js setup, draw loop, event routing
-├── toolbox.js              # Tool registry and sidebar rendering
-├── helperFunctions.js      # Undo/redo, save, clear logic
+├── index.html              # App entry point and layout
+├── sketch.js               # p5.js setup, layers, event routing, shortcuts
+├── toolbox.js              # Tool registry, toolbar, size/opacity sliders
 ├── style.css               # All styling
-├── tools/                  # Individual tool implementations
+├── tools/
+│   ├── helperFunctions.js  # Undo/redo history, clear, insert photo, export
+│   ├── icons.js            # SVG toolbar icons
 │   ├── freehandTool.js
 │   ├── lineToTool.js
+│   ├── shapeTool.js
 │   ├── sprayCanTool.js
 │   ├── mirrorDrawTool.js
-│   ├── eraserTool.js
 │   ├── stampTool.js
-│   ├── colorPickerTool.js
-│   ├── shapeTool.js
 │   ├── perspectiveTool.js
+│   ├── eraserTool.js
+│   ├── colorPickerTool.js  # eyedropper
 │   ├── colourPalette.js
 │   └── colorWheel.js
-├── assets/                 # Stamp images and tool icons
-└── lib/                    # p5.js library files
+├── assets/                 # Stamp images and original tool icons
+└── lib/                    # p5.js and iro.js
 ```
 
 ---
@@ -88,10 +92,14 @@ function MyTool() {
   this.name = "myTool";
   this.icon = "assets/myTool.png";
 
-  this.draw = function () { /* called every frame */ };
-  this.onSelect = function () { /* called when tool is activated */ };
-  this.onDeselect = function () { /* cleanup when switching away */ };
-  this.populateOptions = function () { /* fill the options panel */ };
+  this.size = 10; this.minSize = 1; this.maxSize = 50; // optional: enables the size slider
+  this.opacity = 1;                                     // optional: enables the opacity slider
+
+  this.onMousePressed = function () { /* start drawing on strokeLayer */ };
+  this.onMouseDragged = function () { /* keep drawing; set strokeDirty = true */ };
+  this.onMouseReleased = function () { /* the stroke layer is merged and an undo step saved */ };
+  this.populateOptions = function () { /* fill the options pill */ };
+  this.drawGuides = function (g) { /* optional helpers that aren't part of the drawing */ };
 }
 ```
 

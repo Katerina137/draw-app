@@ -1,65 +1,49 @@
+// Straight line: press, drag, release. Hold Shift to snap to 15° angles.
+// The preview lives on the stroke layer, so the drawing underneath is never
+// touched until you let go.
 function LineToTool() {
-  this.icon = "assets/lineTo.png";
   this.name = "lineTo";
+  this.label = "Line";
+  this.icon = "assets/lineTo.png";
+  this.shortcut = "l";
 
-  let startX = -1;
-  let startY = -1;
-  let drawing = false;
-  this.size = 2; // default line thickness
+  this.size = 4;
+  this.minSize = 1;
+  this.maxSize = 60;
+  this.opacity = 1;
 
-  // When tool is selected: show brush size option
-  this.onSelect = function () {
-    const panel = select(".options");
-    if (!panel) return;
+  var start = null;
 
-    panel.html(`
-      <label for="lineSize">Line Size:</label>
-      <input type="range" id="lineSize" min="1" max="50" value="${this.size}">
-    `);
-
-    const slider = select("#lineSize");
-    slider.input(() => {
-      this.size = parseInt(slider.value());
-    });
-
-    cursor('crosshair');
+  this.populateOptions = function () {
+    document.querySelector(".options").innerHTML =
+      '<span class="opt-hint">Drag to draw a line · hold ⇧ to snap the angle</span>';
   };
 
-  // When tool is deselected
-  this.onDeselect = function () {
-    const panel = select(".options");
-    if (panel) panel.html("");
-    cursor('default');
+  this.endPoint = function () {
+    if (keyIsDown(SHIFT)) return snapAngle(start.x, start.y, mouseX, mouseY);
+    return { x: mouseX, y: mouseY };
   };
 
-  // On mouse press: mark start point
+  this.render = function () {
+    var end = this.endPoint();
+    strokeLayer.clear();
+    drawSmoothPath(strokeLayer, [start, end], this.size, selectedColour);
+    strokeDirty = true;
+  };
+
   this.onMousePressed = function () {
-    startX = mouseX;
-    startY = mouseY;
-    drawing = true;
-    loadPixels(); // save current canvas for preview
+    start = { x: mouseX, y: mouseY };
   };
 
-  // While dragging: preview line
   this.onMouseDragged = function () {
-    if (!drawing) return;
-    updatePixels(); // restore canvas
-    stroke(selectedColour);
-    strokeWeight(this.size);
-    line(startX, startY, mouseX, mouseY);
+    if (start) this.render();
   };
 
-  // On release: finalize line
   this.onMouseReleased = function () {
-    if (!drawing) return;
-    drawing = false;
-    updatePixels(); // restore
-    stroke(selectedColour);
-    strokeWeight(this.size);
-    line(startX, startY, mouseX, mouseY);
-    startX = -1;
-    startY = -1;
+    // a click without a drag draws nothing
+    if (start && Math.hypot(mouseX - start.x, mouseY - start.y) > 1) this.render();
+    start = null;
   };
 
-  this.draw = function () { }; // nothing continuous
+  this.onCancel = function () { start = null; };
 }

@@ -1,45 +1,20 @@
+// Eraser: works like the brush but paints the paper colour. The stroke is
+// continuous (the old version stamped a circle each frame, which left gaps
+// when you moved quickly).
 function EraserTool() {
-  this.icon = "assets/eraser.png";
+  FreehandTool.call(this); // reuse the brush's smoothing and stroke logic
+
   this.name = "eraser";
-  this.size = 20; // default size
+  this.label = "Eraser";
+  this.icon = "assets/eraser.png";
+  this.shortcut = "e";
 
-  // Called when the tool becomes active
-  this.onSelect = function () {
-    const panel = document.querySelector(".options");
-    if (panel) {
-      panel.innerHTML = `
-        <label for="eraserSizeSlider">Eraser Size:</label>
-        <input type="range" id="eraserSizeSlider" min="10" max="100" value="${this.size}">
-      `;
+  this.size = 30;
+  this.minSize = 4;
+  this.maxSize = 200;
+  this.opacity = 1;
+  this.streamline = 0.3;
 
-      // keep slider synced with this.size
-      const slider = document.getElementById("eraserSizeSlider");
-      slider?.addEventListener("input", (e) => {
-        this.size = parseInt(e.target.value);
-      });
-    }
-  };
-
-  // Called when user switches away
-  this.onDeselect = function () {
-    const panel = document.querySelector(".options");
-    if (panel) panel.innerHTML = "";
-  };
-
-  // Drawing behaviour
-  this.draw = function () {
-    if (mouseIsPressed) {
-      const sizeInput = document.getElementById("eraserSizeSlider");
-      const size = sizeInput ? parseInt(sizeInput.value) : this.size;
-
-      push();
-      erase();
-      noStroke();
-      circle(mouseX, mouseY, size);
-      noErase();
-      pop();
-    }
-  };
+  this.colour = function () { return "#ffffff"; };
+  this.populateOptions = function () { };
 }
-
-

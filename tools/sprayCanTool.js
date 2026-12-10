@@ -1,48 +1,42 @@
+// Spray can: scatters dots inside a circle while the mouse is held down.
+// Size = spray radius. Dots cluster towards the middle like a real can.
 function SprayCanTool() {
-  this.icon = "assets/sprayCan.png";
   this.name = "sprayCan";
+  this.label = "Spray can";
+  this.icon = "assets/stamptool.png"; // the old sprayCan.png never existed; the toolbar uses ICONS.sprayCan
 
-  this.points = 15;   // dots per frame
-  this.spread = 10;   // radius of spray
+  this.size = 40;       // diameter of the spray
+  this.minSize = 8;
+  this.maxSize = 200;
+  this.opacity = 1;
+  this.density = 0.5;   // 0–1
 
-  
-  this.onSelect = function () {
-    const panel = document.querySelector(".options");
-    if (!panel) return;
-
-    panel.innerHTML = `
-      <label for="sprayPoints">Points per frame:</label>
-      <input type="range" id="sprayPoints" min="1" max="50" value="${this.points}">
-      <br/>
-      <label for="spraySpread">Spread radius:</label>
-      <input type="range" id="spraySpread" min="1" max="100" value="${this.spread}">
-    `;
-
-    document.getElementById("sprayPoints")?.addEventListener("input", (e) => {
-      this.points = parseInt(e.target.value);
-    });
-    document.getElementById("spraySpread")?.addEventListener("input", (e) => {
-      this.spread = parseInt(e.target.value);
+  this.populateOptions = function () {
+    var self = this;
+    document.querySelector(".options").innerHTML =
+      '<span class="opt-label">Density</span>' +
+      '<input type="range" id="sprayDensity" class="opt-range" min="5" max="100" value="' + Math.round(this.density * 100) + '">';
+    document.getElementById("sprayDensity").addEventListener("input", function (e) {
+      self.density = e.target.value / 100;
     });
   };
 
-  this.onDeselect = function () {
-    const panel = document.querySelector(".options");
-    if (panel) panel.innerHTML = "";
-  };
-
-  //drawing 
+  // called every frame by sketch.js
   this.draw = function () {
-    if (mouseIsPressed) {
-      stroke(selectedColour);
-      for (let i = 0; i < this.points; i++) {
-        point(
-          random(mouseX - this.spread, mouseX + this.spread),
-          random(mouseY - this.spread, mouseY + this.spread)
-        );
-      }
+    if (!strokeActive) return;
+    var r = this.size / 2;
+    // more dots for bigger sprays so the coverage looks the same
+    var count = Math.ceil(this.density * r * 1.2);
+    var ctx = strokeLayer.drawingContext;
+    ctx.save();
+    ctx.fillStyle = selectedColour;
+    for (var i = 0; i < count; i++) {
+      var angle = Math.random() * Math.PI * 2;
+      var dist = r * Math.pow(Math.random(), 0.8);
+      var dot = 0.6 + Math.random() * 0.9;
+      ctx.fillRect(mouseX + Math.cos(angle) * dist, mouseY + Math.sin(angle) * dist, dot, dot);
     }
+    ctx.restore();
+    strokeDirty = true;
   };
 }
-
-

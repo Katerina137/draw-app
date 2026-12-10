@@ -1,141 +1,71 @@
+// Mirror drawing (Procreate calls this Symmetry). Draws your stroke and its
+// reflection across the axis. The axis is drawn on the guide layer, so it never
+// ends up in the drawing.
 function MirrorDrawTool() {
-	this.name = "mirrorDraw";
-	this.icon = "assets/mirrorDraw.png";
+  FreehandTool.call(this); // same smoothing as the brush
 
-	//which axis is being mirrored (x or y) x is default
-	this.axis = "x";
-	//line of symmetry is halfway across the screen
-	this.lineOfSymmetry = width / 2;
+  this.name = "mirrorDraw";
+  this.label = "Symmetry";
+  this.icon = "assets/mirrorDraw.png";
+  this.shortcut = "m";
 
-	//this changes in the p5.dom click handler. So storing it as
-	//a variable self now means we can still access this in the handler
-	var self = this;
+  this.size = 6;
+  this.axis = "vertical"; // "vertical", "horizontal" or "quadrant"
 
-	//where was the mouse on the last time draw was called.
-	//set it to -1 to begin with
-	var previousMouseX = -1;
-	var previousMouseY = -1;
+  this.populateOptions = function () {
+    var self = this;
+    var panel = document.querySelector(".options");
+    var modes = [["vertical", "Vertical"], ["horizontal", "Horizontal"], ["quadrant", "Quadrant"]];
+    var html = '<div class="segmented" role="group" aria-label="Symmetry axis">';
+    modes.forEach(function (m) {
+      html += '<button class="seg' + (m[0] === self.axis ? ' on' : '') + '" data-axis="' + m[0] + '">' + m[1] + '</button>';
+    });
+    panel.innerHTML = html + '</div><span class="opt-hint">Press X to switch</span>';
+    panel.querySelectorAll('[data-axis]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        self.axis = b.dataset.axis;
+        self.populateOptions();
+      });
+    });
+  };
 
-	//mouse coordinates for the other side of the Line of symmetry.
-	var previousOppositeMouseX = -1;
-	var previousOppositeMouseY = -1;
+  // X cycles the axis
+  this.onKeyPressed = function (e) {
+    if (e.key.toLowerCase() !== 'x') return false;
+    var order = ["vertical", "horizontal", "quadrant"];
+    this.axis = order[(order.indexOf(this.axis) + 1) % order.length];
+    this.populateOptions();
+    return true;
+  };
 
-	this.draw = function () {
-		
+  // all the copies of the stroke for the current axis setting
+  this.reflections = function (pts) {
+    var cx = width / 2, cy = height / 2;
+    var flipX = pts.map(function (p) { return { x: 2 * cx - p.x, y: p.y }; });
+    var flipY = pts.map(function (p) { return { x: p.x, y: 2 * cy - p.y }; });
+    if (this.axis === "vertical") return [pts, flipX];
+    if (this.axis === "horizontal") return [pts, flipY];
+    var both = pts.map(function (p) { return { x: 2 * cx - p.x, y: 2 * cy - p.y }; });
+    return [pts, flipX, flipY, both];
+  };
 
-		//display the last save state of pixels
-		updatePixels();
+  this.render = function () {
+    var self = this;
+    strokeLayer.clear();
+    this.reflections(this.points).forEach(function (path) {
+      drawSmoothPath(strokeLayer, path, self.size, selectedColour);
+    });
+    strokeDirty = true;
+  };
 
-		//do the drawing if the mouse is pressed
-		if (mouseIsPressed) {
-			//if the previous values are -1 set them to the current mouse location
-			//and mirrored positions
-			if (previousMouseX == -1) {
-				previousMouseX = mouseX;
-				previousMouseY = mouseY;
-				previousOppositeMouseX = this.calculateOpposite(mouseX, "x");
-				previousOppositeMouseY = this.calculateOpposite(mouseY, "y");
-			}
-
-			//if there are values in the previous locations
-			//draw a line between them and the current positions
-			else {
-				stroke(selectedColour);
-				line(previousMouseX, previousMouseY, mouseX, mouseY);
-				previousMouseX = mouseX;
-				previousMouseY = mouseY;
-
-				//these are for the mirrored drawing the other side of the
-				//line of symmetry
-				var oX = this.calculateOpposite(mouseX, "x");
-				var oY = this.calculateOpposite(mouseY, "y");
-				line(previousOppositeMouseX, previousOppositeMouseY, oX, oY);
-				previousOppositeMouseX = oX;
-				previousOppositeMouseY = oY;
-			}
-		}
-		//if the mouse isn't pressed reset the previous values to -1
-		else {
-			previousMouseX = -1;
-			previousMouseY = -1;
-
-			previousOppositeMouseX = -1;
-			previousOppositeMouseY = -1;
-		}
-
-		//after the drawing is done save the pixel state. We don't want the
-		//line of symmetry to be part of our drawing
-
-		loadPixels();
-
-		//push the drawing state so that we can set the stroke weight and colour
-		push();
-		strokeWeight(3);
-		stroke("purple");
-		//draw the line of symmetry
-		if (this.axis == "x") {
-			line(width / 2, 0, width / 2, height);
-		} else {
-			line(0, height / 2, width, height / 2);
-		}
-		//return to the original stroke
-		pop();
-
-	};
-
-	/*calculate an opposite coordinate the other side of the
-	 *symmetry line.
-	 *@param n number: location for either x or y coordinate
-	 *@param a [x,y]: the axis of the coordinate (y or y)
-	 *@return number: the opposite coordinate
-	 */
-	this.calculateOpposite = function (n, a) {
-		//if the axis isn't the one being mirrored return the same
-		//value
-		if (a != this.axis) {
-			return n;
-		}
-
-		//if n is less than the line of symmetry return a coorindate
-		//that is far greater than the line of symmetry by the distance from
-		//n to that line.
-		if (n < this.lineOfSymmetry) {
-			return this.lineOfSymmetry + (this.lineOfSymmetry - n);
-		}
-
-		//otherwise a coordinate that is smaller than the line of symmetry
-		//by the distance between it and n.
-		else {
-			return this.lineOfSymmetry - (n - this.lineOfSymmetry);
-		}
-	};
-
-
-	//when the tool is deselected update the pixels to just show the drawing and
-	//hide the line of symmetry. Also clear options
-	this.unselectTool = function () {
-		updatePixels();
-		//clear options
-		select(".options").html("");
-	};
-
-	//adds a button and click handler to the options area. When clicked
-	//toggle the line of symmetry between horizonatl to vertical
-	this.populateOptions = function () {
-		select(".options").html(
-			"<button id='directionButton'>Make Horizontal</button>");
-		// 	//click handler
-		select("#directionButton").mouseClicked(function () {
-			var button = select("#" + this.elt.id);
-			if (self.axis == "x") {
-				self.axis = "y";
-				self.lineOfSymmetry = height / 2;
-				button.html('Make Vertical');
-			} else {
-				self.axis = "x";
-				self.lineOfSymmetry = width / 2;
-				button.html('Make Horizontal');
-			}
-		});
-	};
+  this.drawGuides = function (g) {
+    g.push();
+    g.stroke(140, 31, 142, 200); // plum, like the original axis
+    g.strokeWeight(1.5);
+    g.drawingContext.setLineDash([6, 6]);
+    if (this.axis !== "horizontal") g.line(width / 2, 0, width / 2, height);
+    if (this.axis !== "vertical") g.line(0, height / 2, width, height / 2);
+    g.drawingContext.setLineDash([]);
+    g.pop();
+  };
 }
