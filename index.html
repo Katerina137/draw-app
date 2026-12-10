@@ -4,7 +4,46 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lilac &amp; Line</title>
+  <title>Lilac &amp; Line · Free online drawing app</title>
+  <meta name="description" content="Lilac &amp; Line is a free drawing app that runs in your browser: smooth brushes, symmetry drawing, shapes, stamps, spray paint and one- and two-point perspective guides. Works offline and installs like an app.">
+  <meta name="author" content="Katerina Matthaiou">
+  <link rel="canonical" href="https://lilacline.vercel.app/">
+
+  <!-- Link previews (iMessage, WhatsApp, LinkedIn, Slack, X...) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Lilac &amp; Line">
+  <meta property="og:title" content="Lilac &amp; Line · Free online drawing app">
+  <meta property="og:description" content="Smooth brushes, symmetry, stamps and perspective guides, right in your browser.">
+  <meta property="og:url" content="https://lilacline.vercel.app/">
+  <meta property="og:image" content="https://lilacline.vercel.app/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Lilac &amp; Line drawing app with a symmetrical plum drawing on the canvas">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Lilac &amp; Line · Free online drawing app">
+  <meta name="twitter:description" content="Smooth brushes, symmetry, stamps and perspective guides, right in your browser.">
+  <meta name="twitter:image" content="https://lilacline.vercel.app/og-image.png">
+
+  <!-- Structured data: tells Google this is a free web app -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Lilac & Line",
+    "url": "https://lilacline.vercel.app/",
+    "image": "https://lilacline.vercel.app/og-image.png",
+    "description": "A free drawing app that runs in your browser, with smooth brushes, symmetry drawing, shapes, stamps, spray paint and perspective guides.",
+    "applicationCategory": "DesignApplication",
+    "operatingSystem": "Any (web browser)",
+    "browserRequirements": "Requires JavaScript",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "GBP" },
+    "author": {
+      "@type": "Person",
+      "name": "Katerina Matthaiou",
+      "url": "https://github.com/Katerina137"
+    }
+  }
+  </script>
 
   <!-- Installable app (PWA) -->
   <link rel="manifest" href="manifest.json">
@@ -15,33 +54,38 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Lilac &amp; Line">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <link rel="stylesheet" type="text/css" href="style.css?v=6">
+  <link rel="stylesheet" type="text/css" href="style.css?v=7">
 
   <!-- Libraries (p5.js 1.x already includes the DOM functions, so p5.dom.js is no longer loaded) -->
   <script src="lib/p5.min.js"></script>
-  <script src="lib/iro.min.js?v=6"></script>
+  <script src="lib/iro.min.js?v=7"></script>
 
   <!-- App core -->
-  <script src="tools/icons.js?v=6"></script>
-  <script src="tools/helperFunctions.js?v=6"></script>
-  <script src="toolbox.js?v=6"></script>
-  <script src="sketch.js?v=6"></script>
+  <script src="tools/icons.js?v=7"></script>
+  <script src="tools/helperFunctions.js?v=7"></script>
+  <script src="toolbox.js?v=7"></script>
+  <script src="sketch.js?v=7"></script>
 
   <!-- Tools -->
-  <script src="tools/colourPalette.js?v=6"></script>
-  <script src="tools/colorWheel.js?v=6"></script>
-  <script src="tools/freehandTool.js?v=6"></script>
-  <script src="tools/lineToTool.js?v=6"></script>
-  <script src="tools/shapeTool.js?v=6"></script>
-  <script src="tools/sprayCanTool.js?v=6"></script>
-  <script src="tools/mirrorDrawTool.js?v=6"></script>
-  <script src="tools/stampTool.js?v=6"></script>
-  <script src="tools/perspectiveTool.js?v=6"></script>
-  <script src="tools/eraserTool.js?v=6"></script>
-  <script src="tools/colorPickerTool.js?v=6"></script>
+  <script src="tools/colourPalette.js?v=7"></script>
+  <script src="tools/colorWheel.js?v=7"></script>
+  <script src="tools/freehandTool.js?v=7"></script>
+  <script src="tools/lineToTool.js?v=7"></script>
+  <script src="tools/shapeTool.js?v=7"></script>
+  <script src="tools/sprayCanTool.js?v=7"></script>
+  <script src="tools/mirrorDrawTool.js?v=7"></script>
+  <script src="tools/stampTool.js?v=7"></script>
+  <script src="tools/perspectiveTool.js?v=7"></script>
+  <script src="tools/eraserTool.js?v=7"></script>
+  <script src="tools/colorPickerTool.js?v=7"></script>
 </head>
 
 <body>
+  <h1 class="visually-hidden">Lilac &amp; Line: a free online drawing app</h1>
+  <noscript>
+    <p>Lilac &amp; Line is a free drawing app that runs in your browser, with smooth brushes, symmetry drawing,
+      shapes, stamps, spray paint and perspective guides. Please turn on JavaScript to start drawing.</p>
+  </noscript>
   <div class="app">
 
     <!-- Top bar: actions on the left, tools and colour on the right (Procreate layout) -->

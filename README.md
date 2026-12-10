@@ -1,5 +1,9 @@
 # Lilac & Line 🎨
 
+**[Try it live → lilacline.vercel.app](https://lilacline.vercel.app)**
+
+![Lilac & Line](og-image.png)
+
 A browser-based drawing application built with [p5.js](https://p5js.org/), featuring a rich set of creative tools, a colour palette, undo/redo history, and image import/export — all running entirely in the browser with no backend required.
 
 ---
